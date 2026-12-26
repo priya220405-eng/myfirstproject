@@ -1,0 +1,632 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ShiftSaver Voice Caretaker Record API",
+    "version": "0.1.0",
+    "description": "Draft contract for the SQLite-backed caretaker API. Every operation requires an X-API-Key. Service keys may use GET only; administrator keys may use all operations. Validate US/NANP mobile numbers and normalize them to E.164. Role/qualification value policy and certification status/expiry shape remain stakeholder decisions."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Caretaker"
+    }
+  ],
+  "paths": {
+    "/caretaker": {
+      "post": {
+        "tags": [
+          "Caretaker"
+        ],
+        "summary": "Create a caretaker",
+        "description": "Requires an administrator API key.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaretakerWrite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Caretaker created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaretakerProfileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DatabaseUnavailable"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Caretaker"
+        ],
+        "summary": "Retrieve an active caretaker by mobile number",
+        "description": "Requires a service or administrator API key.",
+        "parameters": [
+          {
+            "name": "staff_mobile_number",
+            "in": "query",
+            "required": true,
+            "description": "Validated as a United States/NANP number and normalized to E.164. Percent-encode a leading plus sign as %2B. The value must not be echoed in errors or ordinary logs.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching active caretaker and permitted related information",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaretakerProfileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DatabaseUnavailable"
+          }
+        }
+      }
+    },
+    "/caretaker/{staff_id}": {
+      "put": {
+        "tags": [
+          "Caretaker"
+        ],
+        "summary": "Replace mutable caretaker fields",
+        "description": "Requires an administrator API key.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/StaffId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaretakerWrite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Caretaker updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaretakerProfileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DatabaseUnavailable"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Caretaker"
+        ],
+        "summary": "Deactivate a caretaker",
+        "description": "Requires an administrator API key.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/StaffId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Caretaker deactivated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeactivationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DatabaseUnavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Use a service key for GET only or an administrator key for all operations. Keep keys in protected configuration and never log them."
+      }
+    },
+    "parameters": {
+      "StaffId": {
+        "name": "staff_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "schemas": {
+      "CaretakerWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "carecenter_id",
+          "display_name",
+          "employee_code",
+          "roles",
+          "qualifications",
+          "certifications",
+          "active",
+          "contact_allowed"
+        ],
+        "properties": {
+          "carecenter_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "employee_code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "staff_mobile_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional; validated as US/NANP and normalized to E.164 before storage and lookup."
+          },
+          "roles": {
+            "type": "array",
+            "description": "Allowed values and validation policy are pending stakeholder approval.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "qualifications": {
+            "type": "array",
+            "description": "Allowed values and validation policy are pending stakeholder approval.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "certifications": {
+            "type": "array",
+            "description": "Provisional string-code representation. Whether each entry includes status or expiry remains unresolved; these values do not establish certification validity.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "contact_allowed": {
+            "type": "boolean"
+          },
+          "weekly_hours_limit": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "overtime_limit": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "Caretaker": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "staff_id",
+          "carecenter_id",
+          "display_name",
+          "employee_code",
+          "roles",
+          "qualifications",
+          "certifications",
+          "active",
+          "contact_allowed"
+        ],
+        "properties": {
+          "staff_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "carecenter_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "employee_code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "staff_mobile_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "roles": {
+            "type": "array",
+            "description": "Allowed values and validation policy are pending stakeholder approval.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "qualifications": {
+            "type": "array",
+            "description": "Allowed values and validation policy are pending stakeholder approval.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "certifications": {
+            "type": "array",
+            "description": "Provisional string-code representation. Whether each entry includes status or expiry remains unresolved; these values do not establish certification validity.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "contact_allowed": {
+            "type": "boolean"
+          },
+          "weekly_hours_limit": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "overtime_limit": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "Availability": {
+        "type": "object",
+        "required": [
+          "availability_id",
+          "starts_at",
+          "ends_at",
+          "available"
+        ],
+        "properties": {
+          "availability_id": {
+            "type": "string"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "available": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Shift": {
+        "type": "object",
+        "required": [
+          "shift_id",
+          "carecenter_id",
+          "work_date",
+          "role",
+          "required_qualifications",
+          "starts_at",
+          "ends_at",
+          "status"
+        ],
+        "properties": {
+          "shift_id": {
+            "type": "string"
+          },
+          "carecenter_id": {
+            "type": "string"
+          },
+          "work_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "role": {
+            "type": "string"
+          },
+          "required_qualifications": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "open",
+              "filled",
+              "unresolved"
+            ]
+          }
+        }
+      },
+      "CaretakerProfileResponse": {
+        "type": "object",
+        "required": [
+          "caretaker",
+          "availability",
+          "shifts"
+        ],
+        "properties": {
+          "caretaker": {
+            "$ref": "#/components/schemas/Caretaker"
+          },
+          "availability": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Availability"
+            }
+          },
+          "shifts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Shift"
+            }
+          }
+        }
+      },
+      "DeactivationResponse": {
+        "type": "object",
+        "required": [
+          "staff_id",
+          "status",
+          "active",
+          "contact_allowed"
+        ],
+        "properties": {
+          "staff_id": {
+            "type": "string"
+          },
+          "status": {
+            "const": "deactivated"
+          },
+          "active": {
+            "const": false
+          },
+          "contact_allowed": {
+            "const": false
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string",
+                "description": "Must not expose credentials, database internals, or submitted phone numbers."
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Malformed request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Authentication required or invalid; does not disclose whether a caretaker exists",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Authenticated client is not authorized for this operation",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "No matching active caretaker or staff ID",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Unique mobile number or employee code conflict",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "description": "Invalid fields or mobile number",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "DatabaseUnavailable": {
+        "description": "SQLite unavailable or persistent operation failed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "Unexpected failure; details are not disclosed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}
